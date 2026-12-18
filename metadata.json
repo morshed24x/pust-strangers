@@ -1,0 +1,6 @@
+{
+  "name": "Twostranger",
+  "description": "Random one-on-one text chat. No sign-up, no history, no names.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

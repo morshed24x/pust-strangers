@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Twostranger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --outer-bg: #b8ea7c;
+    --outer-soft: #d7f5af;
+    --header: #79c43b;
+    --header-deep: #62ab28;
+    --header-text: #ffffff;
+    --chat-bg: #f6fbe8;
+    --out: #fef098;
+    --out-edge: #e5ce5c;
+    --in: #d9f69c;
+    --in-edge: #b4dc6b;
+    --text: #3f4b1a;
+    --muted: #6c7a3d;
+    --bar: #eef6d6;
+    --send: #6fb933;
+    --send-hover: #5ca224;
+    --tag-stranger: #74be38;
+    --tag-you: #e49f22;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, var(--outer-bg) 0%, var(--outer-soft) 100%);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 18px 12px;
+  }
+  .app {
+    width: 100%;
+    max-width: 560px;
+    height: 100%;
+    max-height: 820px;
+    display: flex;
+    flex-direction: column;
+    background: var(--chat-bg);
+    position: relative;
+    border-radius: 26px;
+    border: 3px solid #ffffff;
+    box-shadow: 0 22px 48px rgba(74, 117, 26, 0.22);
+    overflow: hidden;
+  }
+
+  /* header */
+  header {
+    background: var(--header);
+    color: var(--header-text);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    border-bottom: 3px solid rgba(255, 255, 255, 0.45);
+  }
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fffde6;
+    color: var(--header-deep);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 18px;
+    flex: none;
+    box-shadow: 0 2px 0 rgba(74, 117, 26, 0.22);
+  }
+  .who { flex: 1; min-width: 0; }
+  .who .name { font-size: 17px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
+  .who .sub { font-size: 12.5px; font-weight: 600; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .online { font-size: 12px; font-weight: 700; opacity: 0.95; text-align: right; font-variant-numeric: tabular-nums; }
+  .hbtn {
+    background: #fffde6;
+    color: var(--header-deep);
+    border: 0;
+    border-radius: 18px;
+    padding: 7px 15px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(74, 117, 26, 0.2);
+    transition: transform 0.12s ease, opacity 0.12s ease;
+  }
+  .hbtn:hover:not(:disabled) { transform: translateY(-1px); }
+  .hbtn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+  /* chat area */
+  #log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background-image: radial-gradient(rgba(121, 196, 59, 0.14) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+  }
+
+  .msg {
+    max-width: 82%;
+    min-width: 112px;
+    padding: 15px 14px 10px;
+    border-radius: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    position: relative;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    margin-top: 10px;
+    animation: bubble-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes bubble-in {
+    from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  }
+  .msg .t {
+    float: right;
+    margin: 7px 0 0 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .msg.you {
+    align-self: flex-end;
+    background: var(--out);
+    border-bottom: 3px solid var(--out-edge);
+    border-top-right-radius: 4px;
+  }
+  .msg.them {
+    align-self: flex-start;
+    background: var(--in);
+    border-bottom: 3px solid var(--in-edge);
+    border-top-left-radius: 4px;
+  }
+  .msg.you::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -8px;
+    border: 6px solid transparent;
+    border-top-color: var(--out);
+    border-left-color: var(--out);
+  }
+  .msg.them::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -8px;
+    border: 6px solid transparent;
+    border-top-color: var(--in);
+    border-right-color: var(--in);
+  }
+
+  /* cute floating name tag + botanical twig accents matching reference widget */
+  .msg-tag {
+    position: absolute;
+    top: -11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.01em;
+    box-shadow: 0 2px 0 rgba(74, 117, 26, 0.16);
+    pointer-events: none;
+  }
+  .msg.them .msg-tag { right: 12px; background: var(--tag-stranger); }
+  .msg.you .msg-tag { left: 12px; background: var(--tag-you); }
+  .msg-tag svg { width: 10px; height: 10px; flex: none; }
+
+  .twig-tl, .twig-br {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.85;
+  }
+  .twig-tl { top: -4px; left: 8px; width: 32px; height: 14px; }
+  .twig-br { bottom: -3px; right: 6px; width: 24px; height: 18px; }
+
+  .sys {
+    align-self: center;
+    background: #fffde6;
+    color: #5c6b29;
+    border: 1.5px solid #d9ea9d;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin: 4px 0;
+    box-shadow: 0 2px 0 rgba(121, 196, 59, 0.14);
+    text-align: center;
+    max-width: 88%;
+  }
+
+  /* typing bubble */
+  #typing {
+    align-self: flex-start;
+    background: var(--in);
+    border-bottom: 3px solid var(--in-edge);
+    border-radius: 14px;
+    border-top-left-radius: 4px;
+    padding: 11px 14px;
+    display: none;
+    gap: 5px;
+    margin-top: 4px;
+  }
+  #typing.on { display: flex; }
+  #typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--header-deep); animation: blink 1.2s infinite; }
+  #typing i:nth-child(2) { animation-delay: .2s; }
+  #typing i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 60%, 100% { opacity: .28; } 30% { opacity: 1; } }
+
+  /* start card */
+  .start {
+    margin: auto;
+    text-align: center;
+    background: #fffef3;
+    padding: 28px 24px;
+    border-radius: 22px;
+    border: 2px solid #d7eb9e;
+    max-width: 310px;
+    box-shadow: 0 8px 0 rgba(121, 196, 59, 0.18);
+  }
+  .start h2 { margin: 0 0 8px; font-size: 21px; font-weight: 800; color: var(--header-deep); }
+  .start p { margin: 0 0 20px; color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1.45; }
+  .startbtn {
+    background: var(--send);
+    color: #fff;
+    border: 0;
+    border-radius: 24px;
+    padding: 12px 28px;
+    font: inherit;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--send-hover);
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+  .startbtn:hover { background: var(--send-hover); transform: translateY(-1px); }
+
+  /* input bar */
+  .foot {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 6px 10px 2px;
+    background: var(--bar);
+    border-top: 2px solid rgba(121, 196, 59, 0.18);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--bar);
+  }
+  .bar input {
+    flex: 1;
+    min-width: 0;
+    border: 2px solid #d5e8a6;
+    border-radius: 22px;
+    padding: 10px 15px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    background: #ffffff;
+    color: var(--text);
+  }
+  .bar input::placeholder { color: #8c9a5e; }
+  .bar input:focus { outline: none; border-color: var(--send); }
+  .sendbtn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--send);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex: none;
+    box-shadow: 0 2px 0 var(--send-hover);
+  }
+  .sendbtn:hover:not(:disabled) { background: var(--send-hover); }
+  .sendbtn:disabled, .bar input:disabled { opacity: .45; cursor: not-allowed; }
+  .sendbtn svg { width: 20px; height: 20px; fill: currentColor; }
+  .emojibtn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 0;
+    background: #fffef3;
+    font-size: 21px;
+    cursor: pointer;
+    flex: none;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+  }
+  .emojibtn:disabled { opacity: .45; cursor: not-allowed; }
+  .backbtn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 0;
+    background: #fffef3;
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex: none;
+  }
+  .backbtn:hover:not(:disabled) { background: #e1f0bc; color: var(--text); }
+  .backbtn:disabled { opacity: .45; cursor: not-allowed; }
+  .backbtn svg { width: 20px; height: 20px; fill: currentColor; }
+  #emojiPanel {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    background: #fffef5;
+    border: 2px solid #d5e8a6;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(74, 117, 26, 0.22);
+    padding: 8px;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 2px;
+    max-height: 210px;
+    overflow-y: auto;
+    z-index: 5;
+  }
+  #emojiPanel button { background: none; border: 0; font-size: 22px; padding: 6px 0; border-radius: 8px; cursor: pointer; }
+  #emojiPanel button:hover { background: #e7f5bf; }
+  button:focus-visible { outline: 3px solid var(--header-deep); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 600px) {
+    body { padding: 0; background: var(--chat-bg); }
+    .app { max-height: none; border-radius: 0; border: 0; box-shadow: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #typing i, .msg { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <a class="avatar" id="avatar" href="index.html" title="Home" style="text-decoration:none">?</a>
+    <div class="who">
+      <div class="name" id="name">Twostranger</div>
+      <div class="sub" id="sub">Not connected</div>
+    </div>
+    <div class="online"><span id="count">0</span> online</div>
+    <button class="hbtn" id="nextBtn" disabled>Next</button>
+  </header>
+
+  <div id="log">
+    <div class="start" id="start">
+      <h2>Chat with a stranger</h2>
+      <p>Text only. No accounts, nothing saved. Be kind and don't share personal info.</p>
+      <button class="startbtn" id="startBtn">Start chatting</button>
+    </div>
+    <div id="typing"><i></i><i></i><i></i></div>
+  </div>
+
+  <div id="emojiPanel" hidden></div>
+  <div class="foot">You must be 18 or older to use this site.</div>
+  <div class="bar">
+    <button class="emojibtn" id="emojiBtn" disabled aria-label="Emoji">&#128512;</button>
+    <input type="text" id="input" placeholder="Type a message" maxlength="500" autocomplete="off" disabled>
+    <button class="backbtn" id="backBtn" disabled aria-label="Backspace" title="Backspace">
+      <svg viewBox="0 0 24 24"><path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/></svg>
+    </button>
+    <button class="sendbtn" id="sendBtn" disabled aria-label="Send">
+      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const log = $('log'), input = $('input'), sendBtn = $('sendBtn'), nextBtn = $('nextBtn');
+  const emojiBtn = $('emojiBtn'), backBtn = $('backBtn'), emojiPanel = $('emojiPanel');
+  const sub = $('sub'), name = $('name'), avatar = $('avatar'), typing = $('typing'), start = $('start');
+
+  let ws, state = 'idle', typingTimer, reconnectTimer, iAmTyping = false;
+
+  const FLOWER_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="3.5" r="2.2" fill="#fff"/><circle cx="12.2" cy="6.6" r="2.2" fill="#fff"/><circle cx="10.6" cy="11.5" r="2.2" fill="#fff"/><circle cx="5.4" cy="11.5" r="2.2" fill="#fff"/><circle cx="3.8" cy="6.6" r="2.2" fill="#fff"/><circle cx="8" cy="8" r="2" fill="#ffd95c"/></svg>';
+  const TWIG_TL = '<svg class="twig-tl" viewBox="0 0 40 16" aria-hidden="true"><path d="M2 6 C12 8, 22 6, 36 4" stroke="#996d49" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="14" cy="4" rx="4" ry="2" fill="#82c946" transform="rotate(-18 14 4)"/><ellipse cx="26" cy="8" rx="4" ry="2" fill="#82c946" transform="rotate(14 26 8)"/></svg>';
+  const TWIG_BR = '<svg class="twig-br" viewBox="0 0 28 22" aria-hidden="true"><path d="M26 4 C20 12, 14 16, 4 19" stroke="#996d49" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="18" cy="10" rx="3.5" ry="1.8" fill="#82c946" transform="rotate(-30 18 10)"/><ellipse cx="11" cy="16" rx="3.5" ry="1.8" fill="#82c946" transform="rotate(20 11 16)"/></svg>';
+
+  function connect() {
+    clearTimeout(reconnectTimer);
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    ws = new WebSocket(`${proto}://${location.host}`);
+    ws.onopen = () => { if (location.search.includes('go=1') && state === 'idle') find(); };
+    ws.onmessage = e => {
+      try {
+        handle(JSON.parse(e.data));
+      } catch (err) {}
+    };
+    ws.onclose = () => {
+      setState('idle', 'Reconnecting…');
+      clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(connect, 1500);
+    };
+  }
+
+  function setState(s, text) {
+    state = s;
+    sub.textContent = text;
+    const chatting = s === 'chat';
+    input.disabled = sendBtn.disabled = emojiBtn.disabled = backBtn.disabled = !chatting;
+    if (!chatting) {
+      emojiPanel.hidden = true;
+      iAmTyping = false;
+      clearTimeout(typingTimer);
+    }
+    nextBtn.disabled = s === 'idle';
+    name.textContent = chatting ? 'Stranger' : 'Twostranger';
+    avatar.textContent = chatting ? 'S' : '?';
+    if (chatting) input.focus();
+  }
+
+  const time = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const scroll = () => { log.scrollTop = log.scrollHeight; };
+
+  function addMsg(text, who) {
+    start.hidden = true;
+    const d = document.createElement('div');
+    d.className = 'msg ' + who;
+
+    const tag = document.createElement('span');
+    tag.className = 'msg-tag';
+    tag.innerHTML = FLOWER_SVG + '<span>' + (who === 'you' ? 'You' : 'Stranger') + '</span>' + FLOWER_SVG;
+    d.append(tag);
+
+    d.insertAdjacentHTML('beforeend', TWIG_TL + TWIG_BR);
+    d.append(document.createTextNode(text));
+
+    const t = document.createElement('span');
+    t.className = 't';
+    t.textContent = time();
+    d.append(t);
+
+    log.insertBefore(d, typing);
+    scroll();
+  }
+  function addSys(text) {
+    start.hidden = true;
+    const d = document.createElement('div');
+    d.className = 'sys'; d.textContent = text;
+    log.insertBefore(d, typing);
+    scroll();
+  }
+  function clearLog() { [...log.children].forEach(c => { if (c !== start && c !== typing) c.remove(); }); }
+  function setTyping(on) { typing.classList.toggle('on', on); if (on) scroll(); }
+
+  function handle(m) {
+    if (m.type === 'online') $('count').textContent = m.count;
+    else if (m.type === 'waiting') { clearLog(); setTyping(false); addSys('Looking for someone to chat with…'); setState('waiting', 'Searching…'); }
+    else if (m.type === 'matched') { clearLog(); setTyping(false); addSys('You\u2019re connected to a stranger. Say hi!'); setState('chat', 'online'); }
+    else if (m.type === 'message') { setTyping(false); addMsg(m.text, 'them'); }
+    else if (m.type === 'typing') { setTyping(m.on); sub.textContent = m.on ? 'typing…' : 'online'; }
+    else if (m.type === 'left') { setTyping(false); addSys('Stranger left the chat. Tap Next to find someone new.'); setState('ended', 'left the chat'); }
+    else if (m.type === 'idle') setState('idle', 'Not connected');
+  }
+
+  function find() { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'find' })); }
+
+  function send() {
+    const text = input.value.trim();
+    if (!text || state !== 'chat' || !ws || ws.readyState !== WebSocket.OPEN) return;
+    ws.send(JSON.stringify({ type: 'message', text }));
+    addMsg(text, 'you');
+    input.value = '';
+    emojiPanel.hidden = true;
+    stopTyping();
+  }
+  function stopTyping() {
+    clearTimeout(typingTimer);
+    if (iAmTyping) {
+      iAmTyping = false;
+      if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'typing', on: false }));
+    }
+  }
+
+  input.addEventListener('input', () => {
+    if (state !== 'chat' || !ws || ws.readyState !== WebSocket.OPEN) return;
+    if (!iAmTyping) { iAmTyping = true; ws.send(JSON.stringify({ type: 'typing', on: true })); }
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(stopTyping, 1500);
+  });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+  const EMOJIS = ['😀','😂','🤣','😊','😍','😘','😎','🤔','😅','😉','🥹','😭','😢','😡','🥳','😴',
+    '👍','👎','👋','🙏','👏','💪','🤝','🙌','❤️','💔','🔥','✨','🎉','💯','😜','🤗',
+    '😳','🙄','😬','🤪','😇','🥰','😏','🤭','😱','🤯','😤','🥺','😋','🤤','😈','👀',
+    '🍕','🍔','☕','🎮','🎵','⚽','📚','💻','🌙','☀️','🌧️','🐱','🐶','🌹','🎂','🚀'];
+  EMOJIS.forEach(e => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = e;
+    b.onclick = () => {
+      const a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
+      input.value = input.value.slice(0, a) + e + input.value.slice(z);
+      input.focus(); input.setSelectionRange(a + e.length, a + e.length);
+      input.dispatchEvent(new Event('input'));
+    };
+    emojiPanel.appendChild(b);
+  });
+  emojiBtn.onclick = () => { emojiPanel.hidden = !emojiPanel.hidden; };
+  backBtn.onclick = () => {
+    if (state !== 'chat') return;
+    const a = input.selectionStart ?? input.value.length;
+    const z = input.selectionEnd ?? a;
+    if (a !== z) {
+      input.value = input.value.slice(0, a) + input.value.slice(z);
+      input.focus();
+      input.setSelectionRange(a, a);
+    } else if (a > 0) {
+      const before = input.value.slice(0, a);
+      let trimmed;
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const segs = Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(before), s => s.segment);
+        segs.pop();
+        trimmed = segs.join('');
+      } else {
+        const chars = [...before];
+        chars.pop();
+        trimmed = chars.join('');
+      }
+      input.value = trimmed + input.value.slice(z);
+      input.focus();
+      input.setSelectionRange(trimmed.length, trimmed.length);
+    } else {
+      input.focus();
+      return;
+    }
+    if (!input.value) stopTyping();
+    else input.dispatchEvent(new Event('input'));
+  };
+  document.addEventListener('click', ev => {
+    if (!emojiPanel.contains(ev.target) && ev.target !== emojiBtn && !backBtn.contains(ev.target)) emojiPanel.hidden = true;
+  });
+
+  sendBtn.onclick = send;
+  nextBtn.onclick = find;
+  $('startBtn').onclick = find;
+
+  setState('idle', 'Not connected');
+  connect();
+})();
+</script>
+</body>
+</html>
